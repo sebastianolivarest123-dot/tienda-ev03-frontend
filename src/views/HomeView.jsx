@@ -1,15 +1,31 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate, useInRouterContext } from 'react-router-dom'
 
 function HomeView({ onExplore }) {
   const videoRef = useRef(null)
+  const inRouter = useInRouterContext()
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const navigate = inRouter ? useNavigate() : null
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch((err) => {
-        console.log('Autoplay prevenido por el navegador, ejecutando silenciado:', err)
-      })
+    if (videoRef.current && typeof videoRef.current.play === 'function') {
+      const playPromise = videoRef.current.play()
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          console.log('Autoplay prevenido por el navegador, ejecutando silenciado:', err)
+        })
+      }
     }
   }, [])
+
+  const handleExploreClick = () => {
+    if (onExplore) {
+      onExplore()
+    }
+    if (navigate) {
+      navigate('/arreglos')
+    }
+  }
 
   return (
     <main id="inicio" className="container px-3 flex-grow-1">
@@ -33,7 +49,7 @@ function HomeView({ onExplore }) {
 
       <section className="text-center py-4">
         <h1 className="h2 page-title mb-3">
-          <em>L'art de vivre floral</em>
+          <em>L&apos;art de vivre floral</em>
         </h1>
         <p className="block-paragraph mx-auto mb-4" style={{ maxWidth: '640px' }}>
           En Les fleurs de Nicole creamos momentos únicos a través de arreglos de autor. Flores frescas, diseño contemporáneo y atención a cada detalle.
@@ -41,7 +57,7 @@ function HomeView({ onExplore }) {
         <button
           type="button"
           className="btn btn-primary custom-btn px-4 py-2"
-          onClick={onExplore}
+          onClick={handleExploreClick}
         >
           Ver Catálogo de Arreglos
         </button>
@@ -51,4 +67,3 @@ function HomeView({ onExplore }) {
 }
 
 export default HomeView
-

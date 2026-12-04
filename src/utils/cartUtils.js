@@ -12,15 +12,16 @@ export function calculateTotalQuantity(items) {
   return items.reduce((total, item) => total + (item.quantity || 0), 0)
 }
 
-export function addItemToCart(items, product) {
+export function addItemToCart(items, product, quantityToAdd = 1) {
   if (!product || !product.id) return items ? [...items] : []
+  const qty = Math.max(1, Number(quantityToAdd) || 1)
   const list = Array.isArray(items) ? [...items] : []
-  const existingIndex = list.findIndex(item => String(item.id) === String(product.id))
+  const existingIndex = list.findIndex((item) => String(item.id) === String(product.id))
 
   if (existingIndex >= 0) {
     const updated = {
       ...list[existingIndex],
-      quantity: (list[existingIndex].quantity || 1) + 1,
+      quantity: (list[existingIndex].quantity || 1) + qty,
     }
     list[existingIndex] = updated
     return list
@@ -30,10 +31,10 @@ export function addItemToCart(items, product) {
     ...list,
     {
       id: String(product.id),
-      name: product.name,
-      price: Number(product.price) || 0,
-      img: product.img,
-      quantity: 1,
+      name: product.name ?? product.nombre ?? '',
+      price: Number(product.price ?? product.precio) || 0,
+      img: product.img ?? product.imagenUrl ?? '',
+      quantity: qty,
     },
   ]
 }
@@ -53,4 +54,3 @@ export function formatCLP(amount) {
   const safeNumber = Number(amount) || 0
   return `$ ${safeNumber.toLocaleString('es-CL')} CLP`
 }
-
