@@ -1,0 +1,15 @@
+/**
+ * Expresión regular oficial del proyecto para correos institucionales de Duoc UC.
+ */
+export const DUOC_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@duocuc\.cl$/
+
+/**
+ * Valida si una cadena cumple con el formato de correo institucional @duocuc.cl
+ * @param {string} email 
+ * @returns {boolean}
+ */
+export function isValidDuocEmail(email) {
+  if (typeof email !== 'string') return false
+  return DUOC_EMAIL_REGEX.test(email.trim())
+}
+
